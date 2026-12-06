@@ -1,8 +1,9 @@
 # Industrial Edge AI – S7-1500 Anomaly Detection Pipeline
 
 Reaaliaikainen teollisuusautomaation ja Edge AI -analytiikan integraatio, joka yhdistää Siemens S7-1500 -logiikan (PLCSIM Advanced) OPC UA:n ja Node-REDin kautta MQTT-viestinvälittimeen sekä Python-pohjaiseen Z-score-poikkeamantunnistukseen.
-
+![Edge AI Dashboard](docs/dashboard.png)
 ## Arkkitehtuuri
+
 ![Grafana visualisaatio](docs/grafana-anomaly-detection.png)
 
 ```text
