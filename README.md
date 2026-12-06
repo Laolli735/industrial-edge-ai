@@ -4,7 +4,7 @@ Reaaliaikainen teollisuusautomaation ja Edge AI -analytiikan integraatio, joka y
 ![Edge AI Dashboard](docs/dashboard.png)
 ## Arkkitehtuuri
 
-![Grafana visualisaatio](docs/grafana-anomaly-detection.png)
+
 
 ```text
 [Siemens S7-1500 PLC]
@@ -84,3 +84,9 @@ Kun olet tallentanut `README.md`-tiedoston kansioon, päivitä se GitHubiin näi
 git add README.md
 git commit -m "Add project documentation in README.md"
 git push
+```
+![plc_sim_advanced](docs/plc_sim_advanced.png)
+![Grafana visualisaatio](docs/grafana-anomaly-detection.png)
+![Siemens motordata](docs/siemens_motordata.png)
+![Siemens ohjelma](docs/siemens-nakyma.png)
+![edge-ai-terminal](docs/edge-ai-terminal.png)
