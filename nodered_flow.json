@@ -1,0 +1,460 @@
+[
+    {
+        "id": "f6f2187d.f17ca8",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "3cc11d24.ff01a2",
+        "type": "comment",
+        "z": "f6f2187d.f17ca8",
+        "name": "WARNING: please check you have started this container with a volume that is mounted to /data\\n otherwise any flow changes are lost when you redeploy or upgrade the container\\n (e.g. upgrade to a more recent node-red docker image).\\n  If you are using named volumes you can ignore this warning.\\n Double click or see info side panel to learn how to start Node-RED in Docker to save your work",
+        "info": "\nTo start docker with a bind mount volume (-v option), for example:\n\n```\ndocker run -it -p 1880:1880 -v /home/user/node_red_data:/data --name mynodered nodered/node-red\n```\n\nwhere `/home/user/node_red_data` is a directory on your host machine where you want to store your flows.\n\nIf you do not do this then you can experiment and redploy flows, but if you restart or upgrade the container the flows will be disconnected and lost. \n\nThey will still exist in a hidden data volume, which can be recovered using standard docker techniques, but that is much more complex than just starting with a named volume as described above.",
+        "x": 350,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "9e5b19f952480fb3",
+        "type": "inject",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 330,
+        "y": 280,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "928b9a8fceb52157",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "function 1",
+        "func": "const simulateFault = flow.get(\"fault\") || false;\n\nlet temp = 60 + (Math.random() - 0.5) * 2;\nlet vibration = 1.2 + (Math.random() - 0.5) * 0.2;\nlet current = 15 + (Math.random() - 0.5) * 0.8;\n\nif (simulateFault) {\n    temp += 18.5;      // Lämpötila nousee\n    vibration += 3.4;  // Tärinä kasvaa rajusti\n    current += 4.2;    // Virrankulutus nousee\n}\n\nmsg.payload = {\n    temp: Number(temp.toFixed(2)),\n    vibration: Number(vibration.toFixed(2)),\n    current: Number(current.toFixed(2))\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 320,
+        "y": 380,
+        "wires": [
+            [
+                "fcbe32d0e16e809b"
+            ]
+        ]
+    },
+    {
+        "id": "fcbe32d0e16e809b",
+        "type": "mqtt out",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "topic": "factory/motor1/sensors",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "9b985591865bc357",
+        "x": 340,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "5d6936739e31d58a",
+        "type": "inject",
+        "z": "f6f2187d.f17ca8",
+        "name": "Simuloi vika",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 470,
+        "y": 640,
+        "wires": [
+            [
+                "d632e49d14c712f8"
+            ]
+        ]
+    },
+    {
+        "id": "d632e49d14c712f8",
+        "type": "change",
+        "z": "f6f2187d.f17ca8",
+        "name": "flow fault",
+        "rules": [
+            {
+                "t": "set",
+                "p": "fault",
+                "pt": "flow",
+                "to": "true",
+                "tot": "bool"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 700,
+        "y": 640,
+        "wires": [
+            [
+                "e9258a2ceb39fd03"
+            ]
+        ]
+    },
+    {
+        "id": "e37a8fc90161d974",
+        "type": "inject",
+        "z": "f6f2187d.f17ca8",
+        "name": "Palauta normaaliksi",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "false",
+        "payloadType": "bool",
+        "x": 510,
+        "y": 700,
+        "wires": [
+            [
+                "b451e7a18d5209af"
+            ]
+        ]
+    },
+    {
+        "id": "b451e7a18d5209af",
+        "type": "change",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "fault",
+                "pt": "flow",
+                "to": "false",
+                "tot": "bool"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 690,
+        "y": 700,
+        "wires": [
+            [
+                "e9258a2ceb39fd03"
+            ]
+        ]
+    },
+    {
+        "id": "5a7ee296fd43e852",
+        "type": "inject",
+        "z": "f6f2187d.f17ca8",
+        "name": "inject",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": false,
+        "onceDelay": "3",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 370,
+        "y": 900,
+        "wires": [
+            [
+                "6361b90951d8ee13"
+            ]
+        ]
+    },
+    {
+        "id": "b736247f8444633c",
+        "type": "OpcUa-Client",
+        "z": "f6f2187d.f17ca8",
+        "endpoint": "7beb8f0bf28587aa",
+        "action": "read",
+        "deadbandtype": "a",
+        "deadbandvalue": 1,
+        "time": 10,
+        "timeUnit": "s",
+        "certificate": "n",
+        "localfile": "",
+        "localkeyfile": "",
+        "securitymode": "None",
+        "securitypolicy": "None",
+        "useTransport": false,
+        "maxChunkCount": 1,
+        "maxMessageSize": 8192,
+        "receiveBufferSize": 8192,
+        "sendBufferSize": 8192,
+        "setstatusandtime": false,
+        "keepsessionalive": false,
+        "name": "",
+        "applicationName": "",
+        "applicationUri": "",
+        "x": 840,
+        "y": 880,
+        "wires": [
+            [
+                "9b314d75b407a94c"
+            ],
+            [],
+            []
+        ]
+    },
+    {
+        "id": "9b314d75b407a94c",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "function 2",
+        "func": "delete msg.error;\nconst val = (msg.payload && typeof msg.payload === \"object\" && \"value\" in msg.payload)\n    ? Number(msg.payload.value)\n    : Number(msg.payload);\n\nlet vals = flow.get(\"sensor_vals\") || [];\nif (!Number.isNaN(val)) {\n    vals.push(val);\n}\n\nif (vals.length < 3) {\n    flow.set(\"sensor_vals\", vals);\n    return null; // Odotetaan kunnes kaikki 3 arvoa on kerätty\n}\n\nflow.set(\"sensor_vals\", []);\nmsg.payload = {\n    temperature: Number(vals[0].toFixed(2)),\n    vibration: Number(vals[1].toFixed(3)),\n    current: Number(vals[2].toFixed(3)),\n    fault_simulated: Boolean(flow.get(\"fault\")),\n    timestamp: new Date().toISOString()\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1220,
+        "y": 920,
+        "wires": [
+            [
+                "a6fb76ce68f3b2c5",
+                "5392985232774d55"
+            ]
+        ]
+    },
+    {
+        "id": "a6fb76ce68f3b2c5",
+        "type": "mqtt out",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "topic": "factory/motor1/sensors",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "9b985591865bc357",
+        "x": 1460,
+        "y": 920,
+        "wires": []
+    },
+    {
+        "id": "5392985232774d55",
+        "type": "debug",
+        "z": "f6f2187d.f17ca8",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1440,
+        "y": 760,
+        "wires": []
+    },
+    {
+        "id": "6361b90951d8ee13",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "function 3",
+        "func": "return [\n\n\n\n    { topic: 'ns=3;s=\"MotorData\".\"Temperature\"', datatype: \"Float\", payload: \"\" },\n\n\n\n    { topic: 'ns=3;s=\"MotorData\".\"Vibration\"', datatype: \"Float\", payload: \"\" },\n\n\n\n    { topic: 'ns=3;s=\"MotorData\".\"Current\"', datatype: \"Float\", payload: \"\" }\n\n\n\n];\n",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 580,
+        "y": 900,
+        "wires": [
+            [
+                "b736247f8444633c"
+            ],
+            [
+                "b736247f8444633c"
+            ],
+            [
+                "b736247f8444633c"
+            ]
+        ]
+    },
+    {
+        "id": "482d2edb0ae00989",
+        "type": "OpcUa-Client",
+        "z": "f6f2187d.f17ca8",
+        "endpoint": "04d5e52f46f32f48",
+        "action": "write",
+        "deadbandtype": "a",
+        "deadbandvalue": 1,
+        "time": 10,
+        "timeUnit": "s",
+        "certificate": "n",
+        "localfile": "",
+        "localkeyfile": "",
+        "securitymode": "None",
+        "securitypolicy": "None",
+        "useTransport": false,
+        "maxChunkCount": 1,
+        "maxMessageSize": 8192,
+        "receiveBufferSize": 8192,
+        "sendBufferSize": 8192,
+        "setstatusandtime": false,
+        "keepsessionalive": false,
+        "name": "",
+        "applicationName": "",
+        "applicationUri": "",
+        "x": 1180,
+        "y": 640,
+        "wires": [
+            [],
+            [],
+            []
+        ]
+    },
+    {
+        "id": "e9258a2ceb39fd03",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "function 4",
+        "func": "msg.topic = 'ns=3;s=\"MotorData\".\"SimulateFault\"';\n\n\n\nmsg.datatype = \"Boolean\";\n\n\n\nmsg.payload = Boolean(msg.payload);\n\n\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 900,
+        "y": 660,
+        "wires": [
+            [
+                "482d2edb0ae00989"
+            ]
+        ]
+    },
+    {
+        "id": "9b985591865bc357",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "mosquitto",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "7beb8f0bf28587aa",
+        "type": "OpcUa-Endpoint",
+        "name": "",
+        "endpoint": "opc.tcp://192.168.0.1:4840",
+        "secpol": "None",
+        "secmode": "None",
+        "none": true,
+        "login": false,
+        "usercert": false,
+        "usercertificate": "",
+        "userprivatekey": ""
+    },
+    {
+        "id": "04d5e52f46f32f48",
+        "type": "OpcUa-Endpoint",
+        "name": "",
+        "endpoint": "opc.tcp://192.168.0.1:4840",
+        "secpol": "None",
+        "secmode": "None",
+        "none": true,
+        "login": false,
+        "usercert": false,
+        "usercertificate": "",
+        "userprivatekey": ""
+    },
+    {
+        "id": "7fcaceac9de92bee",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-opcua": "0.2.355"
+        }
+    }
+]
