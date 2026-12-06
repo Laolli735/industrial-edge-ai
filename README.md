@@ -1,64 +1,82 @@
-# Industrial Edge AI – Predictive Maintenance Stack
+# Industrial Edge AI – S7-1500 Anomaly Detection Pipeline
 
-End-to-end Industrial IoT (IIoT) and Edge Computing prototype for real-time predictive maintenance. The system simulates electric motor telemetry, streams data over MQTT to a time-series database, and runs a custom PyTorch Autoencoder neural network in a containerized microservice to detect mechanical anomalies in real time.
+Reaaliaikainen teollisuusautomaation ja Edge AI -analytiikan integraatio, joka yhdistää Siemens S7-1500 -logiikan (PLCSIM Advanced) OPC UA:n ja Node-REDin kautta MQTT-viestinvälittimeen sekä Python-pohjaiseen Z-score-poikkeamantunnistukseen.
 
-![Grafana Anomaly Detection Dashboard](docs/grafana-anomaly-detection.png)
-
-## System Architecture
+## Arkkitehtuuri
 
 ```text
-[ Node-RED (PLC Simulator) ] 
-       │  (MQTT: factory/motor1/sensors)
-       ▼
-[ Mosquitto MQTT Broker ] ──────► [ Telegraf ] ──► [ InfluxDB (Time-Series DB) ]
-       │                                                  │
-       ▼ (Subscribes to telemetry)                        ▼ (Queries data)
-[ Python AI (PyTorch Model) ] ──► (MQTT: factory/motor1/ai) ──► [ Grafana (SCADA) ]
-Tech Stack
-Edge Orchestration: Docker & Docker Compose (6 isolated microservices)
+[Siemens S7-1500 PLC]
+   │  OPC UA (Read: Temperature, Vibration, Current | Write: SimulateFault)
+   ▼
+[Node-RED (Docker)]
+   │  JSON-muotoilu & kaksisuuntainen vikasimuloinnin ohjaus
+   ▼
+[MQTT Broker (127.0.0.1:1883)]
+   ├──► Topic: factory/motor1/sensors  ──► [Python Edge AI Detector (Z-Score)]
+   └──◄ Topic: factory/motor1/alerts   ◄── (Poikkeamahälytykset & Z-score)
 
-OT Simulation: Node-RED (simulating motor temperature, vibration, and current with manual fault injection)
+   Projektin rakenne
+edge_ai_detector.py – Python-skripti, joka tilaa factory/motor1/sensors -aiheen, oppii moottorin normaalitilan keskiarvon ja keskihajonnan 20 ensimmäisen näytteen aikana ja julkaisee poikkeamahälytykset aiheeseen factory/motor1/alerts.
 
-Messaging: Eclipse Mosquitto (MQTT)
+nodered_flow.json – Node-RED-työnkulku (OPC UA luku/kirjoitus, vikasimuloinnin ohjausnapit ja MQTT-julkaisu).
 
-Data Ingestion & Storage: Telegraf & InfluxDB 2.7
+requirements.txt – Tarvittavat Python-riippuvuudet (paho-mqtt, numpy, scikit-learn).
 
-Machine Learning: Python, PyTorch (Autoencoder for unsupervised anomaly detection), Scikit-learn, Paho-MQTT
+MQTT-viestirakenne
+Sensoridata (factory/motor1/sensors):
 
-Visualization & Alerting: Grafana
+JSON
+{
+  "temperature": 60.13,
+  "vibration": 1.213,
+  "current": 15.052,
+  "fault_simulated": false,
+  "timestamp": "2026-12-06T16:15:22.963Z"
+}
+Edge AI -hälytys (factory/motor1/alerts):
 
-How the AI Model Works
-Instead of requiring labeled failure data, the system uses an Autoencoder neural network trained exclusively on healthy operating telemetry (~60 °C, ~1.2 mm/s vibration, ~15 A current). During real-time inference:
+JSON
+{
+  "motor_id": "motor1",
+  "anomaly_detected": true,
+  "z_score": 61.77,
+  "sensors": {
+    "temperature": 78.34,
+    "vibration": 4.584,
+    "current": 19.136
+  },
+  "plc_fault_flag": true,
+  "timestamp": "2026-12-06T16:15:22.963Z"
+}
+Käyttöönotto
+PLC & OPC UA: Käynnistä PLCSIM Advanced (192.168.0.1:4840) ja varmista, että "MotorData"-tietokanta (Temperature, Vibration, Current, SimulateFault) on käytössä.
 
-Incoming sensor readings are normalized using a pre-fitted StandardScaler.
+Node-RED: Tuo nodered_flow.json Node-REDiin (Import), tarkista OPC UA- ja MQTT-yhteyksien osoitteet ja paina Deploy.
 
-The Autoencoder compresses and reconstructs the sensor vector.
+Python Edge AI:
 
-The Mean Squared Error (MSE) between input and reconstruction is published as the anomaly_score. When a bearing fault is injected, the reconstruction error spikes above the 0.5 threshold, triggering an immediate visual alert in Grafana.
+PowerShell
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python edge_ai_detector.py
+Testaus
+Varmista, että Node-REDissä on Palauta normaaliksi (fault_simulated: false) aktiivisena.
 
-Quick Start
-Clone the repository:
+Odota 20 sekuntia, kun skripti kerää normaalin ajon opetusnäytteet (Z-Score ~ 0.2–2.5).
 
-Bash
-git clone [https://github.com/OMA_KAYTTAJANIMI/industrial-edge-ai.git](https://github.com/OMA_KAYTTAJANIMI/industrial-edge-ai.git)
-cd industrial-edge-ai
-Create a .env file in the root directory:
+Paina Node-REDissä Simuloi vika -painiketta — arvot nousevat vikatilaan (~78 °C, ~4.6 mm/s, ~19 A), Z-Score nousee yli 60 ja järjestelmä laukaisee välittömän [HÄLYTYS (VIKA)]-ilmoituksen.
 
-Koodinpätkä
-INFLUXDB_USER=admin
-INFLUXDB_PASSWORD=change_me_strong_password
-INFLUXDB_ORG=metropolia_lab
-INFLUXDB_BUCKET=factory_data
-INFLUXDB_TOKEN=change_me_secret_token
-GRAFANA_USER=admin
-GRAFANA_PASSWORD=change_me_admin_password
+Jatkokehitys
+Suljetun silmukan ohjaus: factory/motor1/alerts -aiheen tilaaminen Node-REDissä automaattista pysäytystä tai hälytyskuittausta varten.
 
-Bash
-docker compose up -d --build
-Access the interfaces:
+Reaaliaikainen operaattorin kojelauta (Node-RED Dashboard).
 
-Node-RED (PLC Simulator): http://localhost:1880
 
-Grafana (SCADA Dashboard): http://localhost:3000
+### Tallennus ja päivitys GitHubiin
+Kun olet tallentanut `README.md`-tiedoston kansioon, päivitä se GitHubiin näillä kolmella komennolla:
 
-InfluxDB: http://localhost:8086
+```powershell
+git add README.md
+git commit -m "Add project documentation in README.md"
+git push
