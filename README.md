@@ -4,11 +4,6 @@ Reaaliaikainen teollisuusautomaation ja Edge AI -analytiikan integraatio, joka y
 
 ## Arkkitehtuuri
 ![Grafana visualisaatio](docs/grafana-anomaly-detection.png)
-![Sim-asetukset](docs/plc_sim_advanced.png)
-![Siemens-ohjelma](docs/siemens-nakyma.png)
-![Siemens-motordata-blokki](docs/siemens_motordata.png)
-![Edge AI poikkeamantunnistus terminaalissa](docs/edge_ai_terminal.png)
-![Node-RED työnkulku](docs/nodered_flow.png)
 
 ```text
 [Siemens S7-1500 PLC]
