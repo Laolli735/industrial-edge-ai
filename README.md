@@ -17,7 +17,7 @@ Reaaliaikainen teollisuusautomaation ja Edge AI -analytiikan integraatio, joka y
 
    Projektin rakenne
 edge_ai_detector.py – Python-skripti, joka tilaa factory/motor1/sensors -aiheen, oppii moottorin normaalitilan keskiarvon ja keskihajonnan 20 ensimmäisen näytteen aikana ja julkaisee poikkeamahälytykset aiheeseen factory/motor1/alerts.
-
+![Grafana visualisaatio](docs/grafana-anomaly-detection.png)
 nodered_flow.json – Node-RED-työnkulku (OPC UA luku/kirjoitus, vikasimuloinnin ohjausnapit ja MQTT-julkaisu).
 
 requirements.txt – Tarvittavat Python-riippuvuudet (paho-mqtt, numpy, scikit-learn).
@@ -50,7 +50,9 @@ JSON
 }
 Käyttöönotto
 PLC & OPC UA: Käynnistä PLCSIM Advanced (192.168.0.1:4840) ja varmista, että "MotorData"-tietokanta (Temperature, Vibration, Current, SimulateFault) on käytössä.
-
+![Sim-asetukset](docs/plc_sim_advanced.png)
+![Siemens-ohjelma](docs/siemens-nakyma.png)
+![Siemens-motordata-blokki](docs/siemens_motordata.png)
 Node-RED: Tuo nodered_flow.json Node-REDiin (Import), tarkista OPC UA- ja MQTT-yhteyksien osoitteet ja paina Deploy.
 
 Python Edge AI:
@@ -62,11 +64,13 @@ pip install -r requirements.txt
 python edge_ai_detector.py
 Testaus
 Varmista, että Node-REDissä on Palauta normaaliksi (fault_simulated: false) aktiivisena.
-
+![Node-RED työnkulku](docs/nodered_flow.png)
 Odota 20 sekuntia, kun skripti kerää normaalin ajon opetusnäytteet (Z-Score ~ 0.2–2.5).
 
 Paina Node-REDissä Simuloi vika -painiketta — arvot nousevat vikatilaan (~78 °C, ~4.6 mm/s, ~19 A), Z-Score nousee yli 60 ja järjestelmä laukaisee välittömän [HÄLYTYS (VIKA)]-ilmoituksen.
 
+
+![Edge AI poikkeamantunnistus terminaalissa](docs/edge_ai_terminal.png)
 Jatkokehitys
 Suljetun silmukan ohjaus: factory/motor1/alerts -aiheen tilaaminen Node-REDissä automaattista pysäytystä tai hälytyskuittausta varten.
 
